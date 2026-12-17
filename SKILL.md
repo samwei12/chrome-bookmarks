@@ -1,6 +1,6 @@
 ---
 name: chrome-bookmarks
-description: 检索、新增、补全和整理用户的 Chrome 书签。Use when the user asks to 收进书签、找书签、按标签或要点查以前存的网站、给书签补标签或要点，或把待收的链接移进书签。所有读写只走本 Skill 的脚本，不手写 AppleScript、不直接改 Bookmarks 文件。普通网页阅读、浏览器自动化和稍后读不触发。
+description: 检索、新增、补全和整理用户的 Chrome 书签。Use when the user asks to 收进书签、找书签、按标签或要点查以前存的网站、给书签补标签或要点，或把待收的链接移进书签。所有读写只走本 Skill 的脚本，不手写 AppleScript、不直接改 Bookmarks 文件。普通网页阅读、浏览器自动化和稍后读不触发；每当用户明确提到书签、收藏链接或查找之前保存的网站时务必使用本 Skill。
 ---
 
 # Chrome 书签
@@ -39,7 +39,19 @@ description: 检索、新增、补全和整理用户的 Chrome 书签。Use when
 
 1. 先 `search` 用户给的关键词和标签。
 2. 没命中或用户描述模糊（“那个买礼品卡的网站”）时，`list` 读出全部书签，按名称、要点、标签、网址做语义判断。书签只有一两百条，整份读进上下文就够，不建向量索引；超过约 2000 条再考虑。
-3. 回复给出名称、要点和网址；多个候选按相关程度排，说明各自区别。
+3. 回复给出名称、要点和网址；多个候选按相关程度排，说明各自区别。需要结构化输出或供下游消费时，按以下字段返回 JSON（脚本 `search` / `list` 原始逐行 JSON 另含 `id` 和 `folder`）：
+
+```json
+[
+  {
+    "name": "Example Docs",
+    "note": "官方 API 参数速查",
+    "tags": ["文档", "api"],
+    "url": "https://example.com/docs",
+    "reason": "直接匹配关键词与标签"
+  }
+]
+```
 
 ## 新增和补全
 
