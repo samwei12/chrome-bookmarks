@@ -78,7 +78,7 @@ Fixed schema: `Name · Note #tag1 #tag2`
 | Field | Constraint | Notes |
 | --- | --- | --- |
 | `Name` | 1–30 chars; `#` and `·` disallowed | Recognizable site or page name (strip SEO slogans) |
-| `Note` | 0–40 chars (required on `add`); `#` and `·` disallowed | Why you saved it / keywords you will actually search later |
+| `Note` | ≤40 chars (`--note` is required on `add`, may be empty); `#` and `·` disallowed | Why you saved it / keywords you will actually search later |
 | `Tags` | 1–5 tags, ≤12 chars each; ASCII auto-lowercased | Must come from existing vocabulary; unknown tags are rejected with closest matches + top 15 tags unless explicitly allowed via `--new-tag` / `new_tags` |
 | URL dedup | Strips `utm_*`, `spm`, `_tid`, `_k`, `from`, `fromLogin`, and trailing slashes; preserves `#` hash routes | Deleting and re-adding the same URL inside the same batch plan is allowed |
 
@@ -88,7 +88,7 @@ Fixed schema: `Name · Note #tag1 #tag2`
 2. **Pin writes to the unique main Chrome PID**: If you also run a headless or isolated automation Chrome with `--user-data-dir`, targeting Chrome by application name can accidentally write to the blank instance. `main_chrome_pid()` filters out `--type`, `--headless`, and `--user-data-dir` processes and aborts unless exactly one main Chrome PID is found.
 3. **macOS TCC & `uv`-managed Python permissions**: In some setups, a Python downloaded by `uv` cannot read Chrome's `Application Support` directory under macOS TCC. The 9-line launcher `scripts/bookmarks` prefers `/opt/homebrew/bin/python3` when invoking `uv run --script` to avoid permission failures. After granting macOS Automation permission ("Control Google Chrome") for the first time, restart your terminal or agent host for it to take effect.
 4. **No standalone `move` command (Chrome crash workaround)**: Invoking Chrome's ScriptingBridge `move` command reliably crashes Chrome in practice. To relocate a bookmark, put a `delete` followed by an `add` in the same batch JSON plan (allowed by deduplication), at the cost of resetting the bookmark's date-added timestamp.
-5. **`O(1)` post-insert ID readback**: Proxy objects created via `ScriptingBridge`'s `alloc().initWithProperties_()` do not expose a valid `id` directly after insertion. The script reads the trailing item `objectAtIndex_(count - 1)` in the target folder, caches the proxy object, and verifies writes in `O(1)` without scanning the full bookmark tree over AppleEvents.
+5. **Fast post-insert ID readback**: Proxy objects created via `ScriptingBridge`'s `alloc().initWithProperties_()` do not expose a valid `id` directly after insertion. The script reads the trailing item `objectAtIndex_(count - 1)` in the target folder, caches the proxy object, and verifies writes in `O(1)` without scanning the full bookmark tree over AppleEvents.
 6. **`Mobile Bookmarks` is read-only**: Chrome's scripting bridge can only mutate `Bookmarks Bar` and `Other Bookmarks`. `lint` automatically exempts `Mobile Bookmarks`, and `build_plan()` blocks any update or delete targeting it before execution.
 
 ## Running Tests
